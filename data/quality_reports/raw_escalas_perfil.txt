@@ -1,0 +1,12 @@
+# Perfil de raw_escalas
+linhas: 4
+linhas 100% duplicadas: 0
+
+coluna                                      nulos  distintos
+id_escala                                       0          4
+descricao                                       0          4
+dias_trabalho                                   0          4
+dia_dsr                                         0          3
+horas_diarias                                   0          4
+horas_sabado                                    0          4
+divisor_folha                                   0          3

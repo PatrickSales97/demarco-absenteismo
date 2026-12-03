@@ -1,0 +1,14 @@
+# Perfil de raw_colaboradores
+linhas: 46
+linhas 100% duplicadas: 0
+
+coluna                                      nulos  distintos
+id_colaborador                                  0         45
+nome                                            0         40
+cargo                                           0         15
+departamento                                    0          5
+salario_mensal                                  0         37
+id_escala                                       0          4
+data_admissao                                   0         45
+data_desligamento                               0          6
+id_gestor                                       0          7

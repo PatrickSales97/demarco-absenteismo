@@ -1,0 +1,11 @@
+# Perfil de raw_ponto
+linhas: 3779
+linhas 100% duplicadas: 82
+
+coluna                                      nulos  distintos
+data_registro                                   0         92
+id_colaborador                                  0         41
+jornada_esperada_horas                          0          5
+horas_trabalhadas                               0         74
+flag_dsr                                        0          2
+codigo_abono                                 3772          3

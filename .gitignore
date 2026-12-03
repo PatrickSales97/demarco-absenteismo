@@ -1,0 +1,9 @@
+.env
+credentials/*
+!credentials/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+__pycache__/
+.venv/
+*.pyc
+docs/gabarito_referencia.csv
