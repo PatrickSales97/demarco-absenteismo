@@ -1,4 +1,3 @@
-"""Testes das regras do Reverse ETL (sem acesso a Google). Rodar: python tests/test_reverse_etl.py"""
 import importlib.util
 import sys
 from pathlib import Path
@@ -17,7 +16,7 @@ ROWS = [
     ["EMP_002", "Rafael", "Operações", "EMP_008", "", "", "", "", "2025-06-10", "S", "Reincidente — terceira advertência"],
     ["EMP_003", "Rodrigo", "Operações", "EMP_008", "1", "1", "Alinhamento em 1-on-1", "2026-11-01", "2025-06-18", "N", "Justificou com atestado"],
     ["EMP_004", "Roberta", "Operações", "EMP_008", "", "", "", "", "", "", ""],
-    ["EMP_099", "Diego", "TI", "", "7", "", "valor antigo", "", "", "", "histórico precioso"],  # sem correspondência no mart
+    ["EMP_099", "Diego", "TI", "", "7", "", "valor antigo", "", "", "", "histórico precioso"], 
 ]
 TARGETS = {n: HEADER.index(n) for n in us.common.SHEET_WRITE_COLUMNS}
 
@@ -45,9 +44,9 @@ def test_fmt():
 
 def test_only_target_columns_and_only_when_changed():
     changes, not_in_mart, missing = us.plan_changes(ROWS, 1, 0, TARGETS, MAPPING)
-    assert {c for _, c, _ in changes} <= set(TARGETS.values())          # nunca fora das colunas calculadas
-    assert (3, TARGETS["Acao_Disciplinar_Recomendada"], "Alinhamento em 1-on-1") not in changes  # EMP_003: ação já igual
-    assert (3, TARGETS["Data_Ultimo_Processamento"], "2026-12-02") in changes                      # data mudou
+    assert {c for _, c, _ in changes} <= set(TARGETS.values())       
+    assert (3, TARGETS["Acao_Disciplinar_Recomendada"], "Alinhamento em 1-on-1") not in changes
+    assert (3, TARGETS["Data_Ultimo_Processamento"], "2026-12-02") in changes                  
     assert not_in_mart == ["EMP_099"] and missing == ["EMP_777"]
 
 
@@ -58,7 +57,7 @@ def test_manual_columns_survive():
         after[row - 1][col] = str(val)
     assert us.untouched_equal(ROWS, after, set(TARGETS.values())) == []
     assert after[1][HEADER.index("Observacoes_Gestor")] == "Reincidente — terceira advertência"
-    assert after[4][4] == "7" and after[4][6] == "valor antigo"          # linha sem mart: células intactas
+    assert after[4][4] == "7" and after[4][6] == "valor antigo"      
 
 
 def test_integrity_check_detects_overwrite():
@@ -70,7 +69,7 @@ def test_integrity_check_detects_overwrite():
 def test_rows_found_by_key_not_position():
     shuffled = [HEADER, ROWS[3], ROWS[1], ROWS[2], ROWS[4]]
     a, _, _ = us.plan_changes(shuffled, 1, 0, TARGETS, MAPPING)
-    assert (2, TARGETS["Total_Faltas_Injustificadas"], 0) in a            # EMP_004 agora na linha 2
+    assert (2, TARGETS["Total_Faltas_Injustificadas"], 0) in a    
 
 
 if __name__ == "__main__":
