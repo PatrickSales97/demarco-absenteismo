@@ -11,12 +11,6 @@ GARANTIA CENTRAL: o histórico manual dos gestores nunca é perdido ou sobrescri
   4. Depois de escrever, a planilha é relida e comparada: se qualquer célula fora das colunas
      calculadas diferir do estado anterior, o script acusa erro.
   5. Linha da planilha sem correspondência no mart NÃO tem células apagadas.
-
-Uso:
-  python 03_update_sheet.py --dry-run          # mostra o que mudaria, sem escrever
-  python 03_update_sheet.py                    # aplica
-  python 03_update_sheet.py --append-missing   # também acrescenta colaboradores novos no fim
-  python 03_update_sheet.py --no-backup        # não cria aba de backup
 """
 from __future__ import annotations
 
@@ -29,7 +23,6 @@ import common
 
 # ----------------------------- funções puras (testáveis) -----------------------------
 def norm_key(value) -> str:
-    """Normaliza a chave só para COMPARAR (a planilha não é alterada): 'emp_001', ' EMP_001 ' casam."""
     s = str(value).strip()
     if re.fullmatch(r"\d+\.0", s):
         s = s[:-2]
@@ -37,7 +30,6 @@ def norm_key(value) -> str:
 
 
 def fmt(value):
-    """Valor Python -> valor a gravar (inteiros como número, datas em ISO, None em vazio)."""
     if value is None:
         return ""
     if isinstance(value, bool):
@@ -63,14 +55,8 @@ def find_col(header: list[str], wanted: str) -> int:
 
 
 def plan_changes(rows, header_row: int, key_col: int, target_cols: dict[str, int], mapping: dict[str, dict]):
-    """Planeja as escritas.
-
-    mapping[chave_normalizada] = {"write": {coluna_da_planilha: valor}, ...}
-    Devolve (mudanças, chaves_da_planilha_sem_mart, chaves_do_mart_fora_da_planilha), onde
-    mudanças = lista de (linha_1_based, coluna_0_based, novo_valor) SOMENTE nas colunas-alvo.
-    """
     changes, not_in_mart, seen = [], [], set()
-    for idx in range(header_row, len(rows)):  # header_row é 1-based => primeira linha de dados
+    for idx in range(header_row, len(rows)):
         raw_key = rows[idx][key_col]
         if not str(raw_key).strip():
             continue
@@ -89,7 +75,6 @@ def plan_changes(rows, header_row: int, key_col: int, target_cols: dict[str, int
 
 
 def untouched_equal(before, after, target_cols: set[int]) -> list[tuple[int, int]]:
-    """Células (linha, coluna) 1-based FORA das colunas-alvo que diferem entre before e after."""
     diffs = []
     after = pad(after)
     for r, row in enumerate(before):
@@ -102,7 +87,6 @@ def untouched_equal(before, after, target_cols: set[int]) -> list[tuple[int, int
     return diffs
 
 
-# ----------------------------------- I/O -----------------------------------
 def load_mapping() -> dict[str, dict]:
     client = common.bq_client()
     cols = {common.MART_KEY_COLUMN, *common.SHEET_WRITE_COLUMNS.values(), *common.SHEET_ID_COLUMNS.values()}
@@ -176,7 +160,6 @@ def main() -> None:
         ws.append_rows(new_rows, value_input_option="RAW")
         print(f"[ok] {len(new_rows)} colaboradores novos adicionados ao final")
 
-    # Verificação pós-escrita: nada fora das colunas calculadas pode ter mudado.
     after = ws.get_all_values()
     diffs = untouched_equal(before, after, set(target_cols.values()))
     if diffs:
