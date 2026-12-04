@@ -2,9 +2,7 @@
 
 Link: https://datastudio.google.com/reporting/45322f8a-1d52-4c34-bc77-ae53df1da41d
 
-Três páginas, uma pergunta por página. O painel usa duas fontes do BigQuery: `mart_colaborador_resumo` (uma linha por colaborador) e `mart_faltas_dia_semana` (faltas por dia da semana, semana e departamento). As credenciais são as do proprietário, para a banca abrir sem acesso ao projeto.
-
-O layout é livre, com tela de 1280 x 720 e uma imagem de fundo por página, desenhada por script (`dashboard/gerar_backgrounds.py`). O fundo traz o cabeçalho e os painéis; os gráficos ficam por cima, nas posições listadas em `dashboard/LAYOUT.md`.
+Três páginas, uma pergunta por página. O painel usa duas fontes do BigQuery: `mart_colaborador_resumo` (uma linha por colaborador) e `mart_faltas_dia_semana` (faltas por dia da semana, semana e departamento). As credenciais são as do proprietário.
 
 ## 1. Visão executiva
 
