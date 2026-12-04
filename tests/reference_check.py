@@ -1,9 +1,3 @@
-"""Implementação INDEPENDENTE em pandas das mesmas regras do SQL (validação cruzada).
-
-Uso: python tests/reference_check.py
-Gera docs/gabarito_referencia.csv; depois compare com mart_colaborador_resumo no BigQuery
-(faltas, DSR, desconto e ação devem ser idênticos). Serve como teste de regressão das regras.
-"""
 import re, pandas as pd, numpy as np
 import sys
 from pathlib import Path
@@ -31,19 +25,19 @@ def run(negativo_conta_falta=False, verbose=True):
     esc=pd.read_csv(_find("escalas"))
     p=pd.read_csv(_find("espelho_ponto_marcaoes"),keep_default_na=False)
     c["_ord"]=range(len(c))
-    c=c.sort_values("_ord").drop_duplicates("id_colaborador",keep="first")      # EMP_019: mantém 1ª ocorrência
+    c=c.sort_values("_ord").drop_duplicates("id_colaborador",keep="first")
     c["salario"]=c.salario_mensal.map(parse_salary)
     c["desl"]=pd.to_datetime(c.data_desligamento.replace("NULL",None),errors="coerce")
-    esc_in={"EMP_016":"ESC_44H","EMP_023":"ESC_36H_NOT"}                        # inferido pelo ponto/departamento
+    esc_in={"EMP_016":"ESC_44H","EMP_023":"ESC_36H_NOT"}                  
     c["id_escala"]=c.apply(lambda r: esc_in.get(r.id_colaborador,r.id_escala) if r.id_escala=="NULL" else r.id_escala,axis=1)
     c=c.merge(esc[["id_escala","divisor_folha"]],on="id_escala",how="left")
     jorn={"ESC_44H":44,"ESC_40H":40,"ESC_36H_NOT":36}
     c["jornada_sem"]=c.id_escala.map(jorn)
     # ponto
     p["d"]=pd.to_datetime(p.data_registro)
-    p=p.sort_values("horas_trabalhadas",ascending=False).drop_duplicates(["id_colaborador","d"],keep="first")  # dup: maior horas
+    p=p.sort_values("horas_trabalhadas",ascending=False).drop_duplicates(["id_colaborador","d"],keep="first")
     p=p.merge(c[["id_colaborador","desl","id_escala"]],on="id_colaborador",how="inner")
-    p=p[p.desl.isna()|(p.d<=p.desl)]                                           # remove pós-desligamento
+    p=p[p.desl.isna()|(p.d<=p.desl)]                                          
     p["invalido"]=p.horas_trabalhadas<0
     p["abono"]=p.codigo_abono!=""
     wd=(p.jornada_esperada_horas>0)
@@ -53,8 +47,7 @@ def run(negativo_conta_falta=False, verbose=True):
     short=(wd&(p.horas_trabalhadas>0)&~p.abono)*(p.jornada_esperada_horas-p.horas_trabalhadas)
     p["h_parcial"]=short.where(short>TOL,0.0)
     p["h_falt"]=np.where(p.falta_dia,p.jornada_esperada_horas,0.0)+p.h_parcial
-    # semana por escala (44/40: seg-dom ; 36 noturno: ter-seg)
-    start=np.where(p.id_escala=="ESC_36H_NOT",1,0)   # weekday(): seg=0, ter=1
+    start=np.where(p.id_escala=="ESC_36H_NOT",1,0)
     p["semana"]=p.d-pd.to_timedelta((p.d.dt.weekday-start)%7,unit="D")
     sem=p.groupby(["id_colaborador","semana"]).falta_dia.any().reset_index(name="dsr_perdido")
     dsr=sem.groupby("id_colaborador").dsr_perdido.sum()
