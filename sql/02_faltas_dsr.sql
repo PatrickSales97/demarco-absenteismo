@@ -1,17 +1,3 @@
--- ============================================================================
--- 02_faltas_dsr.sql  |  Classificação diária  ->  DSR semanal  ->  perdas consecutivas
---
--- Classificação de cada dia de ponto (premissas no README):
---   DADO_INVALIDO              horas negativas/nulas: não conta como falta, vai para revisão
---   SEM_JORNADA                jornada esperada = 0 (DSR, folga da escala, feriado coletivo)
---   FALTA_ABONADA              0 h trabalhadas COM código de abono (atestado, folga, declaração)
---   FALTA_INJUSTIFICADA        0 h trabalhadas SEM abono
---   ATRASO_OU_SAIDA_ANTECIPADA faltou mais que a tolerância e sem abono (gera horas faltadas, NÃO conta como "falta")
---   PRESENTE                   demais casos (inclui variações dentro da tolerância)
---
--- flag_dsr da origem é IGNORADA: é inconsistente (3 dias úteis com flag=1). O DSR vem da escala.
--- ============================================================================
-
 DECLARE tolerancia_horas FLOAT64 DEFAULT 0.17;  -- 10 min/dia (CLT art. 58 §1º), arredondado em 2 casas como no ponto
 
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.int_ponto_classificado` AS
@@ -23,7 +9,6 @@ WITH base AS (
   FROM `{{project}}.{{dataset}}.stg_ponto` p
   JOIN `{{project}}.{{dataset}}.stg_colaboradores` c ON c.id_colaborador = p.id_colaborador
   LEFT JOIN `{{project}}.{{dataset}}.stg_escalas` e ON e.id_escala = c.id_escala
-  -- descarta batidas posteriores ao desligamento (ex.: EMP_051, desligado em 15/03/2025 com ponto em junho)
   WHERE c.data_desligamento IS NULL OR p.data_registro <= c.data_desligamento
 ),
 classif AS (
@@ -67,14 +52,12 @@ SELECT
     WHEN 1 THEN 'Domingo' WHEN 2 THEN 'Segunda' WHEN 3 THEN 'Terça' WHEN 4 THEN 'Quarta'
     WHEN 5 THEN 'Quinta'  WHEN 6 THEN 'Sexta'   WHEN 7 THEN 'Sábado'
   END AS dia_semana_nome,
-  -- semana de apuração do DSR (começa no 1º dia de trabalho da escala do colaborador)
   DATE_SUB(
     data_registro,
     INTERVAL MOD(EXTRACT(DAYOFWEEK FROM data_registro) - COALESCE(dow_inicio_semana, 2) + 7, 7) DAY
   ) AS semana_inicio
 FROM classif;
 
--- DSR perdido: 1 por semana de apuração com pelo menos 1 falta injustificada
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.int_dsr_semanal` AS
 SELECT
   id_colaborador,
@@ -85,7 +68,6 @@ SELECT
 FROM `{{project}}.{{dataset}}.int_ponto_classificado`
 GROUP BY id_colaborador, semana_inicio;
 
--- Perdas CONSECUTIVAS de DSR (gaps-and-islands): semanas seguidas com DSR perdido
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.int_dsr_consecutivo` AS
 WITH perdas AS (
   SELECT
@@ -94,7 +76,7 @@ WITH perdas AS (
   FROM `{{project}}.{{dataset}}.int_dsr_semanal`
   WHERE dsr_perdido = 1
 ),
-ilhas AS (  -- grp é constante enquanto as semanas forem sequenciais
+ilhas AS (
   SELECT id_colaborador, DATE_SUB(semana_inicio, INTERVAL rn * 7 DAY) AS grp
   FROM perdas
 )
