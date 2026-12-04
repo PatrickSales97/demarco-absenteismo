@@ -1,8 +1,3 @@
--- ============================================================================
--- 05_dq_issues.sql  |  Log de qualidade de dados: cada ruído encontrado + tratamento aplicado
--- Alimenta a documentação e pode virar uma página "Qualidade dos dados" no dashboard.
--- ============================================================================
-
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.dq_issues` AS
 
 SELECT 'COLAB_ID_DUPLICADO' AS tipo, 'ALTA' AS severidade, UPPER(TRIM(id_colaborador)) AS id_colaborador,
