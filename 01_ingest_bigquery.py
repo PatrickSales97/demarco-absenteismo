@@ -7,8 +7,6 @@ Princípios:
   * Gera um relatório rápido de qualidade em data/quality_reports/ (nulos, duplicatas).
   * Carga idempotente (WRITE_TRUNCATE): rodar duas vezes dá o mesmo resultado.
     Em produção, ponto seria incremental com MERGE (ver README).
-
-Uso:  python 01_ingest_bigquery.py
 """
 from __future__ import annotations
 
@@ -35,7 +33,6 @@ def find_source(prefix: str) -> Path:
 
 
 def read_any(path: Path) -> pd.DataFrame:
-    """Lê tudo como texto. keep_default_na=False preserva o literal 'NULL' (tratado em SQL); só vazio vira nulo."""
     kw = dict(dtype=str, keep_default_na=False, na_values=[""])
     if path.suffix.lower() in {".xlsx", ".xls"}:
         return pd.read_excel(path, sheet_name=0, **kw)
@@ -51,8 +48,6 @@ def read_any(path: Path) -> pd.DataFrame:
 
 
 def fix_mojibake(value):
-    """Repara texto 'duplamente codificado' (ex.: 'SÃ¡b' -> 'Sáb') e normaliza para Unicode NFC.
-    Só mexe em textos que contenham os marcadores típicos (Ã, Â); o resto passa intacto."""
     if not isinstance(value, str):
         return value
     if "Ã" in value or "Â" in value:
@@ -66,7 +61,6 @@ def fix_mojibake(value):
 
 
 def repair_text(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
-    """Aplica fix_mojibake a cabeçalhos e células; devolve o df e quantas células foram alteradas."""
     df = df.copy()
     df.columns = [fix_mojibake(c) for c in df.columns]
     changed = 0
