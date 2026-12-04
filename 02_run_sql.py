@@ -2,11 +2,6 @@
 
 Os .sql usam os placeholders {{project}} e {{dataset}}, substituídos aqui.
 Cada arquivo pode ter vários comandos (BigQuery scripting).
-
-Uso:
-  python 02_run_sql.py              # roda tudo
-  python 02_run_sql.py --only 03    # roda só o(s) arquivo(s) que começam com 03
-  python 02_run_sql.py --dry-run    # só imprime o SQL renderizado
 """
 from __future__ import annotations
 
