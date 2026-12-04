@@ -1,14 +1,3 @@
--- ============================================================================
--- 03_custo_acao.sql  |  Impacto financeiro (regra do financeiro) + régua disciplinar
---
---   Valor Hora       = Salário Mensal / Divisor Contratual (escalas)
---   Valor Diária DSR = Valor Hora * (Jornada Semanal / 6)
---   Desconto Total   = (Horas Faltadas Injustificadas * Valor Hora) + (DSRs Perdidos * Valor Diária DSR)
---
--- Sem salário válido ('A combinar'/NULL) o desconto fica NULL (não inventamos valor):
--- a coluna salario_ausente permite ao dashboard mostrar quantos casos ficaram sem custo.
--- ============================================================================
-
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.fct_custo_desconto` AS
 WITH periodo AS (
   SELECT MIN(data_registro) AS inicio, MAX(data_registro) AS fim
@@ -54,7 +43,6 @@ calc AS (
   LEFT JOIN dsr d   ON d.id_colaborador = c.id_colaborador
   LEFT JOIN `{{project}}.{{dataset}}.int_dsr_consecutivo` k ON k.id_colaborador = c.id_colaborador
   LEFT JOIN `{{project}}.{{dataset}}.stg_escalas` e ON e.id_escala = c.id_escala
-  -- só quem estava na empresa durante o período analisado
   WHERE c.data_desligamento IS NULL OR c.data_desligamento >= periodo.inicio
 )
 SELECT
@@ -69,8 +57,6 @@ SELECT
   , 2)                                                                                   AS desconto_total
 FROM calc;
 
--- Régua disciplinar (jun-ago/2025). Valores EXATOS conforme a tabela do briefing.
--- A ordem do CASE importa: a condição mais grave é avaliada primeiro.
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.mart_acao_disciplinar` AS
 SELECT
   id_colaborador,
