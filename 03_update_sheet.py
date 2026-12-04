@@ -21,7 +21,6 @@ from datetime import datetime
 import common
 
 
-# ----------------------------- funções puras (testáveis) -----------------------------
 def norm_key(value) -> str:
     s = str(value).strip()
     if re.fullmatch(r"\d+\.0", s):
@@ -38,7 +37,7 @@ def fmt(value):
         return value
     if isinstance(value, float) and value.is_integer():
         return int(value)
-    return str(value)  # datetime.date -> 'AAAA-MM-DD'
+    return str(value)
 
 
 def pad(rows: list[list[str]]) -> list[list[str]]:
