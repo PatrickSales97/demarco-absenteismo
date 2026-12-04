@@ -1,11 +1,3 @@
--- ============================================================================
--- 04_mart_looker.sql  |  Tabelas finais para o dashboard (Looker Studio lê só daqui)
---   mart_colaborador_resumo   : 1 linha por colaborador (faltas, DSR, custo, ação, gestor)
---   mart_absenteismo_diario   : 1 linha por colaborador/dia (base para filtros e drill)
---   mart_faltas_dia_semana    : dia da semana x semana x departamento (heatmap da "emenda")
---   mart_resumo_gestor        : visão por gestor (cobrança dos diretores/gestores)
--- ============================================================================
-
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.mart_colaborador_resumo` AS
 SELECT
   f.*,
@@ -41,7 +33,6 @@ FROM `{{project}}.{{dataset}}.int_ponto_classificado` p
 JOIN `{{project}}.{{dataset}}.stg_colaboradores` c ON c.id_colaborador = p.id_colaborador
 LEFT JOIN `{{project}}.{{dataset}}.stg_colaboradores` g ON g.id_colaborador = c.id_gestor;
 
--- Heatmap: taxa = faltas / dias com jornada (normaliza porque sábado tem menos gente escalada)
 CREATE OR REPLACE TABLE `{{project}}.{{dataset}}.mart_faltas_dia_semana` AS
 SELECT
   departamento,
